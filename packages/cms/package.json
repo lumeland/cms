@@ -1,6 +1,6 @@
 {
   "name": "@lumeland/cms",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "A framework-agnostic CMS",
   "homepage": "https://lume.land/cms/",
   "license": "MIT",
@@ -19,7 +19,7 @@
     "./*.ts": "./*.ts"
   },
   "scripts": {
-    "build": "rm -rf build && tsc -p . && pnpm run build:libs && cp -r static build",
+    "build": "rm -rf build && tsc -p . && pnpm run build:libs && cp -r static build && cp -r core/templates build/core/templates",
     "build:libs": "rm -f static/libs/* && pnpm run build:markdown && pnpm run build:tiptap && pnpm run build:utils && pnpm run build:code && pnpm run build:terser",
     "build:markdown": "rollup libs/markdown.js -d static/libs/ -p @rollup/plugin-node-resolve",
     "build:tiptap": "rollup libs/tiptap.js -d static/libs/ -p @rollup/plugin-node-resolve -p @rollup/plugin-commonjs",
