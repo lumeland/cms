@@ -1,6 +1,6 @@
 {
   "name": "@lumeland/cms",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A framework-agnostic CMS",
   "homepage": "https://lume.land/cms/",
   "license": "MIT",
@@ -16,7 +16,7 @@
   "type": "module",
   "exports": {
     ".": "./mod.ts",
-    "./*.ts": "./src/*.ts"
+    "./*.ts": "./*.ts"
   },
   "scripts": {
     "build": "rm -rf build && tsc -p . && pnpm run build:libs && cp -r static build",
