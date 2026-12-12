@@ -1,5 +1,10 @@
 packages:
   - "packages/*"
+  - "testing/*"
+linkWorkspacePackages: true
+allowBuilds:
+  esbuild: false
 minimumReleaseAgeExclude:
-  - deno-std@1.5.2 || 1.5.3 || 1.6.0
+  - deno-std@1.6.0
   - ventojs@2.4.2
+  - "@lumeland/*"
