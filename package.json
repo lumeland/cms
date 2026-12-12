@@ -3,6 +3,7 @@
   "scripts": {
     "build": "sh scripts/build.sh",
     "publish": "sh scripts/publish.sh",
+    "test": "pnpm -r test",
     "lint": "oxlint . --fix",
     "lint:check": "oxlint .",
     "fmt": "oxfmt ."
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
+    "packfix": "^1.0.1",
     "typescript": "^7.0.2"
   },
   "devEngines": {

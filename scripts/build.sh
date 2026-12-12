@@ -23,8 +23,7 @@ for tgz in "$dist"/*.tgz; do
   mkdir "$out"
   tar -xzf "$tgz" -C "$out" --strip-components=1
   rm "$tgz"
+  pnx packfix --root "$out"
 done
 
-# Final tweaks
-node scripts/build.ts
 pnpm exec oxfmt dist/**/*
