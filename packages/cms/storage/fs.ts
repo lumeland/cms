@@ -4,6 +4,7 @@ import { contentType, globToRegExp, posix } from "../deps/std.ts";
 import { ensureDir } from "../core/utils/fs.ts";
 import { fromFilename } from "./transformers/mod.ts";
 import { cwd } from "../core/services/process.ts";
+import StorageEvents from "../core/storage-events.ts";
 import {
   readDir,
   readFile,
@@ -14,6 +15,12 @@ import {
   writeTextFile,
 } from "../core/services/fs.ts";
 
+import type {
+  EventOptions,
+  StorageEvent,
+  StorageEventListener,
+  StorageEventType,
+} from "../core/storage-events.ts";
 import type { Data, Entry, EntrySource, Storage } from "../types.ts";
 
 export interface Options {
@@ -30,6 +37,7 @@ export class Fs implements Storage {
   path: string;
   pattern: string;
   extension?: string;
+  #events = new StorageEvents();
 
   static create(path: string): Fs {
     return new Fs({ path });
@@ -104,6 +112,7 @@ export class Fs implements Storage {
 
   async delete(name: string) {
     await remove(posix.join(this.root, this.path, name));
+    await this.dispatchEvent({ type: "delete", source: this.source(name) });
   }
 
   async rename(name: string, newName: string) {
@@ -111,6 +120,19 @@ export class Fs implements Storage {
     const dest = posix.join(this.root, this.path, newName);
     ensureDir(posix.dirname(dest));
     await rename(src, dest);
+    await this.dispatchEvent({ type: "rename", source: this.source(newName) });
+  }
+
+  addEventListener(
+    name: StorageEventType,
+    listener: StorageEventListener,
+    options?: EventOptions,
+  ): void {
+    this.#events.addEventListener(name, listener, options);
+  }
+
+  async dispatchEvent(event: StorageEvent): Promise<void> {
+    await this.#events.dispatchEvent(event);
   }
 }
 
@@ -138,6 +160,7 @@ export class FsEntry implements Entry {
     const { src } = this.source;
     ensureDir(posix.dirname(src));
     await writeTextFile(src, content);
+    await this.storage.dispatchEvent({ type: "write", source: this.source });
   }
 
   async readData(): Promise<Data> {
@@ -170,5 +193,6 @@ export class FsEntry implements Entry {
 
     ensureDir(posix.dirname(src));
     await writeFile(src, new Uint8Array(content));
+    await this.storage.dispatchEvent({ type: "write", source: this.source });
   }
 }
