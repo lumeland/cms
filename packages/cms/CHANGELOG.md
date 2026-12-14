@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- `storage.addEventListener()` to listen for `write`, `delete` and `rename` storage events #81.
+- `storage.addEventListener()` to listen for `write`, `delete` and `rename` storage events [#81](https://github.com/lumeland/cms/issues/81).
 
 ## 1.0.4 - 2026-12-12
 
