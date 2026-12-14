@@ -5,7 +5,13 @@ import type Upload from "./core/upload.ts";
 import type Git from "./core/git.ts";
 import type { CmsOptions, CollectionOptions, DocumentOptions, UploadOptions } from "./core/cms.ts";
 import type { Options as GitOptions } from "./core/git.ts";
-import Action from "./core/action.ts";
+import type {
+  EventOptions,
+  StorageEvent,
+  StorageEventListener,
+  StorageEventType,
+} from "./core/storage-events.ts";
+import type Action from "./core/action.ts";
 
 /** Generic data to store */
 export type Data = Record<string, any>;
@@ -58,6 +64,12 @@ export interface Storage extends AsyncIterable<EntrySource> {
   directory(name: string): Storage;
   delete(name: string): void | Promise<void>;
   rename(name: string, newName: string): void | Promise<void>;
+  addEventListener(
+    name: StorageEventType,
+    listener: StorageEventListener,
+    options?: EventOptions,
+  ): void;
+  dispatchEvent(event: StorageEvent): Promise<void>;
 }
 
 export interface Entry {

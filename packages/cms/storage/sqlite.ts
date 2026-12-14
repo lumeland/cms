@@ -1,5 +1,12 @@
-import type { Data, Entry, EntrySource, Storage } from "../types.ts";
 import { DatabaseSync, type SQLOutputValue } from "node:sqlite";
+import StorageEvents from "../core/storage-events.ts";
+import type { Data, Entry, EntrySource, Storage } from "../types.ts";
+import type {
+  EventOptions,
+  StorageEvent,
+  StorageEventListener,
+  StorageEventType,
+} from "../core/storage-events.ts";
 
 export interface Options {
   db: DatabaseSync;
@@ -13,6 +20,7 @@ export class Sqlite implements Storage {
   #db: DatabaseSync;
   #tableName?: string;
   #fieldName?: string;
+  events = new StorageEvents();
 
   static create(path: string | DatabaseSync = ":memory:") {
     const db = typeof path === "string" ? new DatabaseSync(path) : path;
@@ -88,29 +96,45 @@ export class Sqlite implements Storage {
   }
 
   directory(name: string): Storage {
-    return new Sqlite({
+    const directory = new Sqlite({
       db: this.#db,
       tableName: name,
     });
+    directory.events = this.events;
+    return directory;
   }
 
   get(name: string): Entry {
     return new SqliteEntry(this.source(name), this);
   }
 
-  delete(name: string) {
+  async delete(name: string) {
     const id = this.#getIdFromName(name);
     const query = `DELETE FROM ${this.tableName} WHERE id = ?`;
     const stmt = this.#db.prepare(query);
     stmt.run(id);
+    await this.dispatchEvent({ type: "delete", source: this.source(name) });
   }
 
-  rename(name: string, newName: string): void {
+  async rename(name: string, newName: string) {
     const id = this.#getIdFromName(name);
     const newId = this.#getIdFromName(newName);
     const query = `UPDATE ${this.tableName} SET id = ? WHERE id = ?`;
     const stmt = this.#db.prepare(query);
     stmt.run(newId, id);
+    await this.dispatchEvent({ type: "rename", source: this.source(newName) });
+  }
+
+  addEventListener(
+    name: StorageEventType,
+    listener: StorageEventListener,
+    options?: EventOptions,
+  ): void {
+    this.events.addEventListener(name, listener, options);
+  }
+
+  async dispatchEvent(event: StorageEvent): Promise<void> {
+    await this.events.dispatchEvent(event);
   }
 }
 
@@ -140,9 +164,9 @@ export class SqliteEntry implements Entry {
     return JSON.stringify(data, null, 2);
   }
 
-  writeText(content: string): void {
+  async writeText(content: string) {
     const data = JSON.parse(content) as Data;
-    this.writeData(data);
+    await this.writeData(data);
   }
 
   readData(): Data {
@@ -155,7 +179,8 @@ export class SqliteEntry implements Entry {
     }
     return Object.fromEntries(Object.entries(row).map(([key, value]) => [key, unserialize(value)]));
   }
-  writeData(content: Data): void {
+
+  async writeData(content: Data) {
     const [table, id] = this.#getTableAndId();
     const keys = Object.keys(content).join(", ");
     const values = Object.values(content).map(serialize);
@@ -164,6 +189,7 @@ export class SqliteEntry implements Entry {
     const query = `INSERT OR REPLACE INTO ${table} (id, ${keys}) VALUES (?, ${placeholders})`;
     const stmt = this.#storage.db.prepare(query);
     stmt.run(id, ...values);
+    await this.storage.dispatchEvent({ type: "write", source: this.source });
   }
 
   readFile(): Promise<File> {

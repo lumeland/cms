@@ -2,8 +2,15 @@ import { normalizeName, normalizePath } from "../core/utils/path.ts";
 import { generateId, slugify } from "../core/utils/string.ts";
 import { contentType, globToRegExp, posix } from "../deps/std.ts";
 import { fromFilename } from "./transformers/mod.ts";
+import StorageEvents from "../core/storage-events.ts";
 
 import type { Data, Entry, EntrySource, Storage } from "../types.ts";
+import type {
+  EventOptions,
+  StorageEvent,
+  StorageEventListener,
+  StorageEventType,
+} from "../core/storage-events.ts";
 
 export interface Options {
   root?: string;
@@ -26,6 +33,7 @@ export class Memory implements Storage {
   path: string;
   pattern: string;
   extension?: string;
+  events = new StorageEvents();
 
   static create(path = "/") {
     return new Memory({ path });
@@ -92,26 +100,28 @@ export class Memory implements Storage {
   }
 
   directory(path: string): Storage {
-    return new Memory(
+    const directory = new Memory(
       {
         root: posix.join(this.root, this.path),
         path,
       },
       this.#storage,
     );
+    directory.events = this.events;
+    return directory;
   }
 
   get(name: string): Entry {
     return new MemoryEntry(this.source(name), this);
   }
 
-  delete(name: string) {
+  async delete(name: string) {
     const src = posix.join(this.root, this.path, name);
     this.#storage.delete(src);
-    return Promise.resolve();
+    await this.dispatchEvent({ type: "delete", source: this.source(name) });
   }
 
-  rename(name: string, newName: string) {
+  async rename(name: string, newName: string) {
     const src = posix.join(this.root, this.path, name);
     const dest = posix.join(this.root, this.path, newName);
 
@@ -122,7 +132,19 @@ export class Memory implements Storage {
 
     this.#storage.delete(src);
     this.#storage.set(dest, entry);
-    return Promise.resolve();
+    await this.dispatchEvent({ type: "rename", source: this.source(newName) });
+  }
+
+  addEventListener(
+    name: StorageEventType,
+    listener: StorageEventListener,
+    options?: EventOptions,
+  ): void {
+    this.events.addEventListener(name, listener, options);
+  }
+
+  async dispatchEvent(event: StorageEvent): Promise<void> {
+    await this.events.dispatchEvent(event);
   }
 }
 
@@ -154,11 +176,10 @@ export class MemoryEntry implements Entry {
     );
   }
 
-  writeText(content: string): Promise<void> {
+  async writeText(content: string): Promise<void> {
     const { src } = this.source;
     this.#storage.storageMap.set(src, content);
-
-    return Promise.resolve();
+    await this.storage.dispatchEvent({ type: "write", source: this.source });
   }
 
   async readData(): Promise<Data> {
@@ -196,5 +217,6 @@ export class MemoryEntry implements Entry {
     const { src } = this.source;
     const content = await file.arrayBuffer();
     this.#storage.storageMap.set(src, new Uint8Array(content));
+    await this.storage.dispatchEvent({ type: "write", source: this.source });
   }
 }

@@ -2,9 +2,16 @@ import { contentType, extname, globToRegExp, posix } from "../deps/std.ts";
 import { fromFilename } from "./transformers/mod.ts";
 import { generateId, slugify } from "../core/utils/string.ts";
 import { normalizePath } from "../core/utils/path.ts";
+import StorageEvents from "../core/storage-events.ts";
 
 import type { CommitMessage, GitAPI } from "./apis/types.ts";
 import type { Data, Entry, EntrySource, Storage } from "../types.ts";
+import type {
+  EventOptions,
+  StorageEvent,
+  StorageEventListener,
+  StorageEventType,
+} from "../core/storage-events.ts";
 
 export interface Options<API extends GitAPI> {
   api: API;
@@ -31,6 +38,7 @@ export abstract class BaseGitAPI<API extends GitAPI> implements Storage {
   path: string;
   pattern: string;
   extension?: string;
+  events = new StorageEvents();
 
   constructor(options: Options<API>) {
     this.api = options.api;
@@ -87,6 +95,7 @@ export abstract class BaseGitAPI<API extends GitAPI> implements Storage {
   async delete(name: string) {
     const path = posix.join(this.path, name);
     await this.api.deleteFile(path);
+    await this.dispatchEvent({ type: "delete", source: this.source(name) });
   }
 
   async rename(name: string, newName: string): Promise<void> {
@@ -94,6 +103,19 @@ export abstract class BaseGitAPI<API extends GitAPI> implements Storage {
     newName = posix.join(this.path, newName);
 
     await this.api.rename(name, newName);
+    await this.dispatchEvent({ type: "rename", source: this.source(name) });
+  }
+
+  addEventListener(
+    name: StorageEventType,
+    listener: StorageEventListener,
+    options?: EventOptions,
+  ): void {
+    this.events.addEventListener(name, listener, options);
+  }
+
+  async dispatchEvent(event: StorageEvent): Promise<void> {
+    await this.events.dispatchEvent(event);
   }
 }
 
@@ -116,6 +138,7 @@ export class GitAPIEntry implements Entry {
 
   async writeText(content: string): Promise<void> {
     await this.#storage.api.setContent(this.source.path, content);
+    await this.storage.dispatchEvent({ type: "write", source: this.source });
   }
 
   async readData(): Promise<Data> {
@@ -145,6 +168,7 @@ export class GitAPIEntry implements Entry {
 
   async writeFile(file: File) {
     await this.#storage.api.setContent(this.source.path, await file.arrayBuffer());
+    await this.storage.dispatchEvent({ type: "write", source: this.source });
   }
 }
 
