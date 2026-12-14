@@ -6,8 +6,8 @@ const router = cms.init();
 const storage = cms.storages.get("src") as Memory;
 
 describe("CMS test", async () => {
-  const events:[string, string][] = [];
-  
+  const events: [string, string][] = [];
+
   storage.addEventListener("delete", (event) => events.push([event.type, event.source.path]));
   storage.addEventListener("rename", (event) => events.push([event.type, event.source.path]));
   storage.addEventListener("write", (event) => events.push([event.type, event.source.path]));
