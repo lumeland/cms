@@ -33,7 +33,7 @@ export class Memory implements Storage {
   path: string;
   pattern: string;
   extension?: string;
-  #events = new StorageEvents();
+  events = new StorageEvents();
 
   static create(path = "/") {
     return new Memory({ path });
@@ -100,13 +100,15 @@ export class Memory implements Storage {
   }
 
   directory(path: string): Storage {
-    return new Memory(
+    const directory = new Memory(
       {
         root: posix.join(this.root, this.path),
         path,
       },
       this.#storage,
     );
+    directory.events = this.events;
+    return directory;
   }
 
   get(name: string): Entry {
@@ -138,11 +140,11 @@ export class Memory implements Storage {
     listener: StorageEventListener,
     options?: EventOptions,
   ): void {
-    this.#events.addEventListener(name, listener, options);
+    this.events.addEventListener(name, listener, options);
   }
 
   async dispatchEvent(event: StorageEvent): Promise<void> {
-    await this.#events.dispatchEvent(event);
+    await this.events.dispatchEvent(event);
   }
 }
 

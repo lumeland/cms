@@ -38,7 +38,7 @@ export abstract class BaseGitAPI<API extends GitAPI> implements Storage {
   path: string;
   pattern: string;
   extension?: string;
-  #events = new StorageEvents();
+  events = new StorageEvents();
 
   constructor(options: Options<API>) {
     this.api = options.api;
@@ -111,11 +111,11 @@ export abstract class BaseGitAPI<API extends GitAPI> implements Storage {
     listener: StorageEventListener,
     options?: EventOptions,
   ): void {
-    this.#events.addEventListener(name, listener, options);
+    this.events.addEventListener(name, listener, options);
   }
 
   async dispatchEvent(event: StorageEvent): Promise<void> {
-    await this.#events.dispatchEvent(event);
+    await this.events.dispatchEvent(event);
   }
 }
 

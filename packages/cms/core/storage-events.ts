@@ -1,4 +1,4 @@
-import { EntrySource } from "../types.ts";
+import type { EntrySource } from "../types.ts";
 
 type StorageListener = [StorageEventListener, EventOptions | undefined];
 

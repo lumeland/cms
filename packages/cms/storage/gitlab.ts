@@ -25,12 +25,14 @@ export class GitLab extends BaseGitAPI<GitLabAPI> {
   }
 
   directory(id: string): Storage {
-    return new GitLab({
+    const directory = new GitLab({
       api: this.api,
       owner: this.owner,
       repo: this.repo,
       path: posix.join(this.path, id),
     });
+    directory.events = this.events;
+    return directory;
   }
 }
 

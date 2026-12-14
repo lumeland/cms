@@ -20,7 +20,7 @@ export class Sqlite implements Storage {
   #db: DatabaseSync;
   #tableName?: string;
   #fieldName?: string;
-  #events = new StorageEvents();
+  events = new StorageEvents();
 
   static create(path: string | DatabaseSync = ":memory:") {
     const db = typeof path === "string" ? new DatabaseSync(path) : path;
@@ -96,10 +96,12 @@ export class Sqlite implements Storage {
   }
 
   directory(name: string): Storage {
-    return new Sqlite({
+    const directory = new Sqlite({
       db: this.#db,
       tableName: name,
     });
+    directory.events = this.events;
+    return directory;
   }
 
   get(name: string): Entry {
@@ -128,11 +130,11 @@ export class Sqlite implements Storage {
     listener: StorageEventListener,
     options?: EventOptions,
   ): void {
-    this.#events.addEventListener(name, listener, options);
+    this.events.addEventListener(name, listener, options);
   }
 
   async dispatchEvent(event: StorageEvent): Promise<void> {
-    await this.#events.dispatchEvent(event);
+    await this.events.dispatchEvent(event);
   }
 }
 

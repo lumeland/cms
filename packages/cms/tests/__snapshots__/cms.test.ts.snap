@@ -819,6 +819,28 @@ import "lume_cms/components/f-url.js";
 
 exports[`CMS test > Collection 5`] = `
 Memory {
+  "events": StorageEvents {
+    "listeners": Map {
+      "delete" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "rename" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "write" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+    },
+  },
   "extension": undefined,
   "path": "/",
   "pattern": "**",
@@ -1210,6 +1232,28 @@ import "lume_cms/components/f-url.js";
 
 exports[`CMS test > Collection 8`] = `
 Memory {
+  "events": StorageEvents {
+    "listeners": Map {
+      "delete" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "rename" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "write" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+    },
+  },
   "extension": undefined,
   "path": "/",
   "pattern": "**",
@@ -1438,6 +1482,27 @@ import "lume_cms/components/f-url.js";
 </html>
 
 "
+`;
+
+exports[`CMS test > Collection 10`] = `
+[
+  [
+    "write",
+    "/index.md",
+  ],
+  [
+    "write",
+    "/uploads/example2.txt",
+  ],
+  [
+    "write",
+    "/posts/new-post.md",
+  ],
+  [
+    "write",
+    "/posts/new-post.md",
+  ],
+]
 `;
 
 exports[`CMS test > Document 1`] = `
@@ -1942,11 +2007,42 @@ import "lume_cms/components/f-url.js";
 
 exports[`CMS test > Document 4`] = `
 Memory {
+  "events": StorageEvents {
+    "listeners": Map {
+      "delete" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "rename" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "write" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+    },
+  },
   "extension": undefined,
   "path": "/",
   "pattern": "**",
   "root": "/",
 }
+`;
+
+exports[`CMS test > Document 5`] = `
+[
+  [
+    "write",
+    "/index.md",
+  ],
+]
 `;
 
 exports[`CMS test > Homepage 1`] = `
@@ -2654,6 +2750,28 @@ exports[`CMS test > Uploads 3`] = `"/uploads/my_uploads/example3.txt/edit"`;
 
 exports[`CMS test > Uploads 4`] = `
 Memory {
+  "events": StorageEvents {
+    "listeners": Map {
+      "delete" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "rename" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "write" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+    },
+  },
   "extension": undefined,
   "path": "/",
   "pattern": "**",
@@ -3579,9 +3697,76 @@ exports[`CMS test > Uploads 18`] = `"/uploads/my_uploads"`;
 
 exports[`CMS test > Uploads 19`] = `
 Memory {
+  "events": StorageEvents {
+    "listeners": Map {
+      "delete" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "rename" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+      "write" => Set {
+        [
+          [Function],
+          undefined,
+        ],
+      },
+    },
+  },
   "extension": undefined,
   "path": "/",
   "pattern": "**",
   "root": "/",
 }
+`;
+
+exports[`CMS test > Uploads 20`] = `
+[
+  [
+    "write",
+    "/index.md",
+  ],
+  [
+    "write",
+    "/uploads/example2.txt",
+  ],
+  [
+    "write",
+    "/posts/new-post.md",
+  ],
+  [
+    "write",
+    "/posts/new-post.md",
+  ],
+  [
+    "write",
+    "/uploads/example3.txt",
+  ],
+  [
+    "write",
+    "/uploads/example3.txt",
+  ],
+  [
+    "write",
+    "/uploads/example4.txt",
+  ],
+  [
+    "rename",
+    "/uploads/example5.txt",
+  ],
+  [
+    "write",
+    "/uploads/example5.txt",
+  ],
+  [
+    "delete",
+    "/uploads/example5.txt",
+  ],
+]
 `;

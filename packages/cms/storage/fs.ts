@@ -37,7 +37,7 @@ export class Fs implements Storage {
   path: string;
   pattern: string;
   extension?: string;
-  #events = new StorageEvents();
+  events = new StorageEvents();
 
   static create(path: string): Fs {
     return new Fs({ path });
@@ -100,10 +100,13 @@ export class Fs implements Storage {
   }
 
   directory(path: string): Storage {
-    return new Fs({
+    const directory = new Fs({
       root: posix.join(this.root, this.path),
       path,
     });
+
+    directory.events = this.events;
+    return directory;
   }
 
   get(name: string): Entry {
@@ -128,11 +131,11 @@ export class Fs implements Storage {
     listener: StorageEventListener,
     options?: EventOptions,
   ): void {
-    this.#events.addEventListener(name, listener, options);
+    this.events.addEventListener(name, listener, options);
   }
 
   async dispatchEvent(event: StorageEvent): Promise<void> {
-    await this.#events.dispatchEvent(event);
+    await this.events.dispatchEvent(event);
   }
 }
 
